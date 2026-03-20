@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Superiority Client - Приватный софт для Minecraft</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0a0f1a;
+            color: #f8fafc;
+        }
+        .glass {
+            background: rgba(30, 41, 59, 0.4);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+        .glass:hover {
+            border-color: rgba(56, 189, 248, 0.4);
+            transform: translateY(-5px);
+        }
+        .gradient-text {
+            background: linear-gradient(90deg, #38bdf8, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .btn-primary {
+            background: linear-gradient(90deg, #0284c7, #4f46e5);
+            transition: opacity 0.2s;
+        }
+        .btn-primary:hover {
+            opacity: 0.9;
+        }
+    </style>
+    <script src="auth.js"></script>
+</head>
+<body class="antialiased">
+
+    <!-- Навигация -->
+    <nav class="fixed w-full z-50 border-b border-white/5 bg-[#0a0f1a]/80 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center">
+                    <span class="text-2xl font-black tracking-tighter gradient-text uppercase">Superiority Client</span>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-8" id="navLinks">
+                        <a href="#home" class="text-sm font-medium hover:text-sky-400 transition">Главная</a>
+                        <a href="#features" class="text-sm font-medium hover:text-sky-400 transition">Функции</a>
+                        <a href="#pricing" class="text-sm font-medium hover:text-sky-400 transition">Купить</a>
+                        <a href="login.html" id="loginBtn" class="text-sm font-medium bg-white/5 hover:bg-white/10 px-4 py-2 rounded-lg transition">Войти</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Модальное окно для авторизации -->
+    <div id="authModal" class="fixed inset-0 z-[100] hidden flex items-center justify-center px-4">
+        <div class="absolute inset-0 bg-[#0a0f1a]/90 backdrop-blur-sm" onclick="closeAuth()"></div>
+        <div id="authContent" class="relative w-full max-w-md z-10">
+            <!-- Сюда будет подгружаться контент -->
+        </div>
+    </div>
+
+    <script>
+        // Функции для SPA-переходов
+        function openLogin() {
+            const content = `
+                <div class="glass p-8 rounded-3xl shadow-2xl">
+                    <div class="text-center mb-8">
+                        <h2 class="text-2xl font-black gradient-text uppercase">Superiority Client</h2>
+                        <p class="text-gray-400 text-sm mt-2">Вход в личный кабинет</p>
+                    </div>
+                    <form id="loginForm" class="space-y-6">
+                        <input type="email" id="email" required class="block w-full bg-white/5 border border-white/10 px-4 py-3 rounded-xl text-sm text-white focus:border-sky-500 outline-none transition" placeholder="Почта">
+                        <input type="password" id="password" required class="block w-full bg-white/5 border border-white/10 px-4 py-3 rounded-xl text-sm text-white focus:border-sky-500 outline-none transition" placeholder="Пароль">
+                        <button type="submit" class="w-full py-4 rounded-xl font-bold bg-sky-600 hover:bg-sky-500 text-white transition">Войти</button>
+                    </form>
+                    <p class="text-center text-gray-500 text-sm mt-6">Нет аккаунта? <a href="javascript:void(0)" onclick="openRegister()" class="text-sky-400 font-semibold">Создать</a></p>
+                    <button onclick="closeAuth()" class="absolute -top-12 right-0 text-gray-500 hover:text-white text-2xl">&times;</button>
+                </div>
+            `;
+            document.getElementById('authContent').innerHTML = content;
+            document.getElementById('authModal').classList.remove('hidden');
+            
+            document.getElementById('loginForm').onsubmit = (e) => {
+                e.preventDefault();
+                if (loginUser(document.getElementById('email').value, document.getElementById('password').value)) {
+                    window.location.reload();
+                } else {
+                    alert('Ошибка входа!');
+                }
+            };
+        }
+
+        function openRegister() {
+            const content = `
+                <div class="glass p-8 rounded-3xl shadow-2xl">
+                    <div class="text-center mb-8">
+                        <h2 class="text-2xl font-black gradient-text uppercase">Superiority Client</h2>
+                        <p class="text-gray-400 text-sm mt-2">Регистрация</p>
+                    </div>
+                    <form id="registerForm" class="space-y-4">
+                        <input type="text" id="regUser" required class="block w-full bg-white/5 border border-white/10 px-4 py-3 rounded-xl text-sm text-white focus:border-sky-500 outline-none transition" placeholder="Никнейм">
+                        <input type="email" id="regEmail" required class="block w-full bg-white/5 border border-white/10 px-4 py-3 rounded-xl text-sm text-white focus:border-sky-500 outline-none transition" placeholder="Почта">
+                        <input type="password" id="regPass" required class="block w-full bg-white/5 border border-white/10 px-4 py-3 rounded-xl text-sm text-white focus:border-sky-500 outline-none transition" placeholder="Пароль">
+                        <button type="submit" class="w-full py-4 rounded-xl font-bold bg-sky-600 hover:bg-sky-500 text-white transition">Создать аккаунт</button>
+                    </form>
+                    <p class="text-center text-gray-500 text-sm mt-6">Есть аккаунт? <a href="javascript:void(0)" onclick="openLogin()" class="text-sky-400 font-semibold">Войти</a></p>
+                    <button onclick="closeAuth()" class="absolute -top-12 right-0 text-gray-500 hover:text-white text-2xl">&times;</button>
+                </div>
+            `;
+            document.getElementById('authContent').innerHTML = content;
+            document.getElementById('authModal').classList.remove('hidden');
+
+            document.getElementById('registerForm').onsubmit = (e) => {
+                e.preventDefault();
+                if (registerUser(document.getElementById('regUser').value, document.getElementById('regEmail').value, document.getElementById('regPass').value)) {
+                    window.location.reload();
+                }
+            };
+        }
+
+        function closeAuth() {
+            document.getElementById('authModal').classList.add('hidden');
+        }
+
+        // Обновляем кнопку входа в навигации
+        const user = checkAuth();
+        if (user) {
+            const navLinks = document.getElementById('navLinks');
+            const loginBtn = document.getElementById('loginBtn');
+            if(loginBtn) loginBtn.remove();
+            
+            const userContainer = document.createElement('div');
+            userContainer.className = 'flex items-center space-x-4';
+            userContainer.innerHTML = `
+                <span class="text-sm font-bold text-sky-400"><i class="fas fa-user mr-2"></i>${user.username}</span>
+                <button onclick="logout()" class="text-xs bg-red-500/10 hover:bg-red-500/20 text-red-500 px-3 py-1 rounded-lg transition">Выйти</button>
+            `;
+            navLinks.appendChild(userContainer);
+        } else {
+            document.getElementById('loginBtn').href = "javascript:void(0)";
+            document.getElementById('loginBtn').onclick = openLogin;
+        }
+    </script>
+
+    <!-- Hero -->
+    <section id="home" class="relative pt-40 pb-20 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 text-center relative z-10">
+            <h1 class="text-6xl md:text-8xl font-black mb-6 tracking-tight">
+                SUPERIORITY <span class="gradient-text">CLIENT</span>
+            </h1>
+            <p class="text-gray-400 text-xl mb-10 max-w-2xl mx-auto font-light">
+                Новое поколение приватного софта для Minecraft. <br>Бескомпромиссная мощь и полная безопасность.
+            </p>
+            <div class="flex flex-col sm:flex-row justify-center gap-4">
+                <a href="#pricing" class="btn-primary text-white px-10 py-4 rounded-xl font-bold text-lg shadow-lg shadow-indigo-500/20">
+                    Начать доминировать
+                </a>
+                <a href="#" class="bg-white/5 hover:bg-white/10 text-white px-10 py-4 rounded-xl font-bold text-lg transition border border-white/10">
+                    <i class="fab fa-discord mr-2"></i> Сообщество
+                </a>
+            </div>
+        </div>
+        <!-- Декор -->
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-sky-500/10 rounded-full blur-[120px] -z-10"></div>
+    </section>
+
+    <!-- Тарифы -->
+    <section id="pricing" class="py-24 relative">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4">Выберите свой план</h2>
+                <p class="text-gray-500">Мгновенная активация после оплаты</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- 30 Дней -->
+                <div class="glass p-8 rounded-3xl flex flex-col">
+                    <div class="mb-8">
+                        <h3 class="text-xl font-bold text-gray-400 uppercase tracking-widest mb-2">Lite</h3>
+                        <div class="text-5xl font-black">600 <span class="text-lg font-normal text-gray-500">₽</span></div>
+                        <p class="text-sky-400 mt-2 font-medium">Доступ на 30 дней</p>
+                    </div>
+                    <ul class="space-y-4 mb-10 flex-grow">
+                        <li class="flex items-center text-gray-300 text-sm">
+                            <i class="fas fa-check-circle text-sky-500 mr-3"></i> Все функции чита
+                        </li>
+                        <li class="flex items-center text-gray-300 text-sm">
+                            <i class="fas fa-check-circle text-sky-500 mr-3"></i> Обходы античитов
+                        </li>
+                        <li class="flex items-center text-gray-300 text-sm">
+                            <i class="fas fa-check-circle text-sky-500 mr-3"></i> Поддержка 24/7
+                        </li>
+                    </ul>
+                    <button class="w-full py-4 rounded-2xl font-bold bg-white/5 hover:bg-white/10 border border-white/10 transition">
+                        Купить подписку
+                    </button>
+                </div>
+
+                <!-- 365 Дней -->
+                <div class="glass p-8 rounded-3xl flex flex-col border-sky-500/20 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 bg-sky-500 text-white text-[10px] font-black px-4 py-1 rounded-bl-xl uppercase">Популярно</div>
+                    <div class="mb-8">
+                        <h3 class="text-xl font-bold text-sky-400 uppercase tracking-widest mb-2">Pro</h3>
+                        <div class="text-5xl font-black">900 <span class="text-lg font-normal text-gray-500">₽</span></div>
+                        <p class="text-sky-400 mt-2 font-medium">Доступ на 1 год</p>
+                    </div>
+                    <ul class="space-y-4 mb-10 flex-grow">
+                        <li class="flex items-center text-gray-300 text-sm">
+                            <i class="fas fa-check-circle text-sky-500 mr-3"></i> Все функции Pro
+                        </li>
+                        <li class="flex items-center text-gray-300 text-sm">
+                            <i class="fas fa-check-circle text-sky-500 mr-3"></i> Приоритетные обновления
+                        </li>
+                        <li class="flex items-center text-gray-300 text-sm">
+                            <i class="fas fa-check-circle text-sky-500 mr-3"></i> Скидки на HWID сброс
+                        </li>
+                    </ul>
+                    <button class="w-full py-4 rounded-2xl font-bold btn-primary text-white shadow-lg shadow-blue-500/20 transition">
+                        Купить подписку
+                    </button>
+                </div>
+
+                <!-- Навсегда -->
+                <div class="glass p-8 rounded-3xl flex flex-col border-indigo-500/20">
+                    <div class="mb-8">
+                        <h3 class="text-xl font-bold text-indigo-400 uppercase tracking-widest mb-2">Eternal</h3>
+                        <div class="text-5xl font-black">1500 <span class="text-lg font-normal text-gray-500">₽</span></div>
+                        <p class="text-indigo-400 mt-2 font-medium">Пожизненный доступ</p>
+                    </div>
+                    <ul class="space-y-4 mb-10 flex-grow">
+                        <li class="flex items-center text-gray-300 text-sm">
+                            <i class="fas fa-star text-indigo-500 mr-3"></i> Доступ навсегда
+                        </li>
+                        <li class="flex items-center text-gray-300 text-sm">
+                            <i class="fas fa-star text-indigo-500 mr-3"></i> Ранний доступ к бета-тестам
+                        </li>
+                        <li class="flex items-center text-gray-300 text-sm">
+                            <i class="fas fa-star text-indigo-500 mr-3"></i> Бесплатный сброс HWID
+                        </li>
+                    </ul>
+                    <button class="w-full py-4 rounded-2xl font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition">
+                        Купить Eternal
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-12 border-t border-white/5">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-6">
+            <div class="text-xl font-black gradient-text uppercase">Superiority Client</div>
+            <p class="text-gray-600 text-sm text-center">
+                &copy; 2023 Superiority Client. Все права защищены. <br>
+                <span class="text-[10px]">Not an official Minecraft product. Not approved by or associated with Mojang.</span>
+            </p>
+            <div class="flex space-x-6">
+                <a href="#" class="text-gray-500 hover:text-white transition"><i class="fab fa-vk text-xl"></i></a>
+                <a href="#" class="text-gray-500 hover:text-white transition"><i class="fab fa-telegram text-xl"></i></a>
+                <a href="#" class="text-gray-500 hover:text-white transition"><i class="fab fa-discord text-xl"></i></a>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>
+</html>
